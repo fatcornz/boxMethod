@@ -31,7 +31,8 @@ entity top is
         sensor_ready   : out std_logic;
         sensor_fault   : out std_logic;
         measured_vbus_code : out unsigned(19 downto 0);
-        measured_vbus_valid : out std_logic
+        measured_vbus_valid : out std_logic;
+        uart_txd : out std_logic
     );
 end entity top;
 
@@ -44,6 +45,7 @@ architecture rtl of top is
     signal run_allowed     : std_logic;
     signal feedback_vbus_code  : unsigned(19 downto 0);
     signal feedback_vbus_valid : std_logic;
+    signal sensor_ready_internal, sensor_fault_internal : std_logic;
 begin
     u_sensor : entity work.ina229_interface
         port map (
@@ -52,8 +54,15 @@ begin
             spi_sclk => ina229_sclk, spi_cs_n => ina229_cs_n,
             vbus_code => feedback_vbus_code,
             vbus_valid => feedback_vbus_valid,
-            sensor_ready => sensor_ready, sensor_fault => sensor_fault
+            sensor_ready => sensor_ready_internal, sensor_fault => sensor_fault_internal
         );
+    sensor_ready <= sensor_ready_internal;
+    sensor_fault <= sensor_fault_internal;
+    u_telemetry : entity work.voltage_telemetry
+        port map (clk => clk_100mhz, reset => reset,
+                  vbus_code => feedback_vbus_code, vbus_valid => feedback_vbus_valid,
+                  sensor_ready => sensor_ready_internal, sensor_fault => sensor_fault_internal,
+                  uart_txd => uart_txd);
     measured_vbus_code <= feedback_vbus_code;
     measured_vbus_valid <= feedback_vbus_valid;
 

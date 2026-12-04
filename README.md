@@ -6,6 +6,9 @@
   voltage acquisition, bounded ready polling, and latched communication faults.
 - `top.vhd`: connects acquisition to the existing controller feedback ports
   and exposes voltage and sensor status for simulation or an ILA.
+- `uart_tx.vhd` and `voltage_telemetry.vhd`: send voltage and status over UART.
+- `ground_station/monitor.py`: displays USB serial telemetry and logs CSV.
+  See [ground-station setup](ground_station/README.md).
 
 The existing controller is still open loop: it ignores voltage feedback.
 Sensor status does not change the existing gate-enable logic. The acquisition
@@ -79,7 +82,16 @@ Run with GHDL supporting VHDL-2008:
 ```sh
 sh tests/run.sh
 # Or: GHDL=/absolute/path/to/ghdl sh tests/run.sh
+# Simulations and Python tests with NVC:
+NVC=nvc sh tests/run.sh
 ```
+
+The control benches check 1- and 5-clock dead time, non-overlapping gate
+commands, cycle-aligned frequency changes, all four manual frequency settings
+at 100 MHz, immediate external fault masking, and latched-fault recovery.
+The top-level bench also checks the open-loop behavior with a missing sensor.
+The regression includes UART telemetry and Python packet decoding. The
+synthesis checks require GHDL.
 
 The SPI slave model checks command framing, write values, 16/24-bit payloads,
 delayed MISO, voltage alignment, one-clock validity, timeout, bad identity,
