@@ -93,6 +93,9 @@ The top-level bench also checks the open-loop behavior with a missing sensor.
 The regression includes UART telemetry and Python packet decoding. The
 synthesis checks require GHDL.
 
+Use the [Python FPGA tools](tools/python-fpga/README.md) to run individual
+NVC benches, save VCD traces, and plot the digital signals.
+
 The SPI slave model checks command framing, write values, 16/24-bit payloads,
 delayed MISO, voltage alignment, one-clock validity, timeout, bad identity,
 configuration mismatch, malformed voltage, lost communication after a good

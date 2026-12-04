@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boxmethod-fpga-tools"
+version = "0.1.0"
+description = "Run boxMethod FPGA simulations and plot digital waveforms"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["vcdvcd>=2.6,<3", "matplotlib>=3.7,<4"]
+
+[project.scripts]
+boxmethod-fpga = "boxmethod_fpga.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
